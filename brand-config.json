@@ -1,0 +1,30 @@
+{
+  "brand": {
+    "name": "Astrotalk Store",
+    "domain": "astrotalk.store"
+  },
+  "colors": {
+    "primary": "#f0df20",
+    "secondary": "#60590d",
+    "bg": "#ffffff",
+    "text": "#131313"
+  },
+  "logo": {
+    "url": "https://astrotalk.store/cdn/shop/files/Astrotalk_logo.svg"
+  },
+  "product": {
+    "name": "Maha Lakshmi Siddh Vastu Pyrite Tortoise (Kachhua)",
+    "price": 799,
+    "image": "https://cdn.shopify.com/s/files/1/0878/4907/4985/files/image_1.png?v=1774615198",
+    "sku": "CMB_0027_1004"
+  },
+  "categories": [
+    "All Gemstones",
+    "Amethyst",
+    "Anklet",
+    "Artistic Murtis",
+    "Best Sellers",
+    "Best selling murtis"
+  ],
+  "storeName": "Astrotalk Store - Main Store"
+}

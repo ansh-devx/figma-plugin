@@ -1,0 +1,12 @@
+{
+  "name": "POS Brand Generator",
+  "id": "pos-brand-generator-local",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": ["*"],
+    "reasoning": "Fetch brand logo and product images from external Shopify CDN URLs"
+  }
+}

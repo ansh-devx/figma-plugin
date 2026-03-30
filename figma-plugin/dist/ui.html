@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>POS Brand Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-size: 13px;
+    color: #1a1a1a;
+    background: #fff;
+    padding: 16px;
+  }
+
+  h1 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #111;
+  }
+  .subtitle {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  textarea {
+    width: 100%;
+    height: 210px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 10px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #333;
+    resize: none;
+    outline: none;
+    background: #fafafa;
+    line-height: 1.5;
+  }
+  textarea:focus { border-color: #555; background: #fff; }
+  textarea.error { border-color: #e74c3c; }
+
+  .error-msg {
+    font-size: 11px;
+    color: #e74c3c;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  button {
+    flex: 1;
+    padding: 10px 0;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: opacity 0.15s;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #generate-btn {
+    background: #1a1a1a;
+    color: #fff;
+  }
+  #generate-btn:not(:disabled):hover { background: #333; }
+
+  #cancel-btn {
+    background: #f0f0f0;
+    color: #555;
+    flex: 0 0 80px;
+  }
+
+  .log-area {
+    margin-top: 12px;
+    min-height: 36px;
+    padding: 10px;
+    background: #f7f7f7;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #444;
+    display: none;
+  }
+  .log-area.visible { display: block; }
+
+  .log-line { display: flex; align-items: center; gap: 6px; }
+  .log-line.done { color: #22a652; font-weight: 600; }
+  .log-line.error { color: #e74c3c; font-weight: 600; }
+
+  .spinner {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid #ccc;
+    border-top-color: #555;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hint {
+    font-size: 10px;
+    color: #aaa;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<h1>POS Brand Generator</h1>
+<p class="subtitle">Paste your brand-config.json to generate a prototype</p>
+
+<label>Brand Config JSON</label>
+<textarea id="config-input" placeholder='{
+  "brand": { "name": "Astrotalk", "domain": "astrotalk.store" },
+  "colors": { "primary": "#f0df20", ... },
+  ...
+}'></textarea>
+<p class="error-msg" id="json-error">Invalid JSON — check the format</p>
+
+<div class="btn-row">
+  <button id="generate-btn">Generate POS Design</button>
+  <button id="cancel-btn">Cancel</button>
+</div>
+
+<div class="log-area" id="log-area"></div>
+<p class="hint" id="hint-text">Run <code>figma-gen scrape &lt;url&gt;</code> in terminal to generate brand-config.json, then paste it above.</p>
+
+<script>
+// Fetch any image URL and return it as a Uint8Array-compatible number[].
+// SVG files are rasterised to PNG first via an offscreen canvas,
+// because Figma's createImage() does not support SVG.
+async function fetchImageAsRasterArray(url) {
+  const res = await fetch(url);
+  if (!res.ok) return null;
+
+  const contentType = res.headers.get('content-type') || '';
+  const isSvg = contentType.includes('svg') || url.toLowerCase().includes('.svg');
+
+  if (isSvg) {
+    const svgText = await res.text();
+    return svgToRasterArray(svgText);
+  }
+
+  const buf = await res.arrayBuffer();
+  return Array.from(new Uint8Array(buf));
+}
+
+function svgToRasterArray(svgText) {
+  return new Promise((resolve) => {
+    const SIZE = 256; // render at 256×256
+    const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(blob);
+    const img = new Image();
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width  = SIZE;
+      canvas.height = SIZE;
+      const ctx = canvas.getContext('2d');
+      // White background so transparent SVGs look clean on light Figma frames
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.drawImage(img, 0, 0, SIZE, SIZE);
+      URL.revokeObjectURL(objectUrl);
+
+      canvas.toBlob((pngBlob) => {
+        if (!pngBlob) { resolve(null); return; }
+        pngBlob.arrayBuffer().then((buf) => resolve(Array.from(new Uint8Array(buf))));
+      }, 'image/png');
+    };
+
+    img.onerror = () => { URL.revokeObjectURL(objectUrl); resolve(null); };
+    img.src = objectUrl;
+  });
+}
+
+const configInput = document.getElementById('config-input');
+const generateBtn = document.getElementById('generate-btn');
+const cancelBtn   = document.getElementById('cancel-btn');
+const logArea     = document.getElementById('log-area');
+const jsonError   = document.getElementById('json-error');
+const hintText    = document.getElementById('hint-text');
+
+cancelBtn.addEventListener('click', () => {
+  parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+});
+
+generateBtn.addEventListener('click', async () => {
+  const raw = configInput.value.trim();
+
+  // Validate JSON
+  let config;
+  try {
+    config = JSON.parse(raw);
+    configInput.classList.remove('error');
+    jsonError.style.display = 'none';
+  } catch {
+    configInput.classList.add('error');
+    jsonError.style.display = 'block';
+    return;
+  }
+
+  setLoading(true);
+  logArea.classList.add('visible');
+  logArea.innerHTML = '';
+  hintText.style.display = 'none';
+
+  addLog('Fetching logo and product images...', 'spinner');
+
+  // Fetch logo image (SVG → PNG conversion if needed)
+  let logoData = null;
+  let productImageData = null;
+
+  try {
+    if (config.logo?.url) {
+      logoData = await fetchImageAsRasterArray(config.logo.url);
+      if (logoData) addLog('✓ Logo loaded');
+      else addLog('⚠ Could not load logo (continuing without it)');
+    }
+  } catch (e) {
+    addLog('⚠ Could not load logo (continuing without it)');
+  }
+
+  try {
+    if (config.product?.image) {
+      productImageData = await fetchImageAsRasterArray(config.product.image);
+      if (productImageData) addLog('✓ Product image loaded');
+      else addLog('⚠ Could not load product image (continuing without it)');
+    }
+  } catch (e) {
+    addLog('⚠ Could not load product image (continuing without it)');
+  }
+
+  parent.postMessage({
+    pluginMessage: {
+      type: 'generate',
+      config,
+      logoData,
+      productImageData,
+    }
+  }, '*');
+});
+
+window.onmessage = (event) => {
+  const msg = event.data.pluginMessage;
+  if (!msg) return;
+
+  if (msg.type === 'progress') {
+    addLog(msg.message);
+  }
+
+  if (msg.type === 'done') {
+    clearSpinners();
+    addLog('✓ All 13 screens generated!', 'done');
+    addLog('Switch to your new page to see the prototype.', 'done');
+    setLoading(false);
+    generateBtn.textContent = 'Generate Again';
+  }
+
+  if (msg.type === 'error') {
+    clearSpinners();
+    addLog(`✗ Error: ${msg.message}`, 'error');
+    setLoading(false);
+  }
+};
+
+function addLog(text, type = '') {
+  // Remove any existing spinner
+  if (type !== 'spinner') clearSpinners();
+
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+
+  if (type === 'spinner') {
+    line.id = 'active-spinner';
+    const spin = document.createElement('span');
+    spin.className = 'spinner';
+    line.appendChild(spin);
+  }
+
+  const t = document.createTextNode(text);
+  line.appendChild(t);
+  logArea.appendChild(line);
+  logArea.scrollTop = logArea.scrollHeight;
+}
+
+function clearSpinners() {
+  const s = document.getElementById('active-spinner');
+  if (s) s.remove();
+}
+
+function setLoading(on) {
+  generateBtn.disabled = on;
+  cancelBtn.disabled = on;
+  configInput.disabled = on;
+}
+</script>
+</body>
+</html>
