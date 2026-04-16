@@ -46,16 +46,22 @@ async function scrape(url) {
         colors.secondary = derived.secondary;
     }
     console.log(`  → Colors: primary=${colors.primary} bg=${colors.bg} text=${colors.text}`);
-    // Shopify product + collections
-    console.log('  → Fetching Shopify product + collections...');
+    // Shopify products + collections
+    console.log('  → Fetching Shopify products + collections...');
     const shopifyData = await (0, shopify_1.fetchShopifyData)(domain);
-    console.log(`  → Product: ${shopifyData.product.name} ₹${shopifyData.product.price}`);
+    console.log(`  → Products: ${shopifyData.products.length} found (${shopifyData.products[0]?.name})`);
     console.log(`  → Categories: ${shopifyData.categories.join(', ')}`);
     const config = {
         brand: { name: brandName, domain },
         colors,
         logo: { url: logoUrl },
-        product: shopifyData.product,
+        product: shopifyData.products[0] ? {
+            name: shopifyData.products[0].name,
+            price: parseFloat(shopifyData.products[0].price.replace(/[^0-9.]/g, '')) || 0,
+            image: shopifyData.products[0].image,
+            sku: shopifyData.products[0].sku,
+        } : { name: 'Product', price: 0, image: '', sku: '' },
+        products: shopifyData.products,
         categories: shopifyData.categories,
         storeName: `${brandName} - Main Store`,
     };

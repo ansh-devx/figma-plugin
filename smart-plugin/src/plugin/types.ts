@@ -1,5 +1,8 @@
 export interface BrandConfig {
   storeName: string;
+  storeLocation?: string;
+  categories?: string[];
+  industry?: string;
   colors: {
     primary: string;
     accent: string;

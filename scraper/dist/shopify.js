@@ -10,15 +10,23 @@ const SKIP_COLLECTION_KEYWORDS = [
 ];
 function isUsefulCollection(title) {
     const lower = title.toLowerCase();
-    // Skip number-prefixed titles like "4 product collection", "6 Best Sellers"
     if (/^\d/.test(title))
         return false;
     return !SKIP_COLLECTION_KEYWORDS.some((kw) => lower.includes(kw));
 }
+function formatIndianPrice(price) {
+    if (price === 0)
+        return '₹0';
+    const isInt = Number.isInteger(price);
+    const str = isInt ? price.toString() : price.toFixed(2);
+    const [intPart, decPart] = str.split('.');
+    const formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return '₹' + formatted + (decPart ? '.' + decPart : '');
+}
 async function fetchShopifyData(domain) {
     const base = domain.startsWith('http') ? domain : `https://${domain}`;
     const [productRes, collectionRes] = await Promise.all([
-        fetch(`${base}/products.json?limit=1`),
+        fetch(`${base}/products.json?limit=12`),
         fetch(`${base}/collections.json?limit=50`),
     ]);
     if (!productRes.ok)
@@ -27,18 +35,28 @@ async function fetchShopifyData(domain) {
     const collectionJson = collectionRes.ok
         ? (await collectionRes.json())
         : { collections: [] };
-    const p = productJson.products[0];
-    if (!p)
+    if (!productJson.products || productJson.products.length === 0) {
         throw new Error('No products found on this store');
-    const product = {
-        name: p.title,
-        price: parseFloat(p.variants[0]?.price ?? '0'),
-        image: p.images[0]?.src ?? '',
-        sku: p.variants[0]?.sku ?? '',
-    };
+    }
+    // Map all products (up to 12)
+    const products = productJson.products.slice(0, 12).map((p, idx) => {
+        const price = parseFloat(p.variants[0]?.price ?? '0');
+        const result = {
+            name: p.title,
+            vendor: p.vendor || '',
+            price: formatIndianPrice(price),
+            image: p.images[0]?.src ?? '',
+            sku: p.variants[0]?.sku ?? '',
+        };
+        // First product gets multiple images for PDP
+        if (idx === 0 && p.images.length > 1) {
+            result.images = p.images.slice(0, 5).map(img => img.src);
+        }
+        return result;
+    });
     const categories = collectionJson.collections
         .filter((c) => isUsefulCollection(c.title))
         .slice(0, 6)
         .map((c) => c.title);
-    return { product, categories };
+    return { products, categories };
 }

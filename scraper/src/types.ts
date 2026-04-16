@@ -12,12 +12,25 @@ export interface BrandConfig {
   logo: {
     url: string;
   };
+  /** @deprecated Use products[] instead */
   product: {
     name: string;
     price: number;
     image: string;
     sku: string;
   };
+  products?: ProductInfo[];
   categories: string[];
   storeName: string;
+  storeLocation?: string;
+  industry?: string;
+}
+
+export interface ProductInfo {
+  name: string;
+  vendor?: string;
+  price: string;
+  image: string;
+  images?: string[];
+  sku?: string;
 }
