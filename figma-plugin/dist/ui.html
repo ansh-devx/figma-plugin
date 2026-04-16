@@ -5,209 +5,193 @@
 <title>POS Brand Generator</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-    font-size: 13px;
-    color: #1a1a1a;
-    background: #fff;
-    padding: 16px;
+    font-size: 13px; color: #1a1a1a; background: #fff;
+    padding: 16px; overflow-y: auto;
   }
+  h1 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .subtitle { font-size: 11px; color: #888; margin-bottom: 14px; line-height: 1.4; }
+  .screen { display: none; }
+  .screen.active { display: block; }
 
-  h1 {
-    font-size: 15px;
-    font-weight: 700;
-    margin-bottom: 4px;
-    color: #111;
-  }
-  .subtitle {
-    font-size: 11px;
-    color: #888;
-    margin-bottom: 16px;
-  }
-
-  label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    color: #555;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-
+  label { display: block; font-size: 11px; font-weight: 600; color: #555; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
   textarea {
-    width: 100%;
-    height: 210px;
-    border: 1px solid #e0e0e0;
-    border-radius: 6px;
-    padding: 10px;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    color: #333;
-    resize: none;
-    outline: none;
-    background: #fafafa;
-    line-height: 1.5;
+    width: 100%; height: 220px; border: 1px solid #e0e0e0; border-radius: 6px;
+    padding: 10px; font-family: 'Courier New', monospace; font-size: 11px;
+    color: #333; resize: none; outline: none; background: #fafafa; line-height: 1.5;
   }
   textarea:focus { border-color: #555; background: #fff; }
   textarea.error { border-color: #e74c3c; }
 
-  .error-msg {
-    font-size: 11px;
-    color: #e74c3c;
-    margin-top: 4px;
-    display: none;
+  .btn {
+    width: 100%; padding: 10px 0; border: none; border-radius: 6px;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
   }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #1a1a1a; color: #fff; }
+  .btn-primary:not(:disabled):hover { background: #333; }
+  .btn-secondary { background: #f0f0f0; color: #555; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-row .btn { flex: 1; }
 
-  .btn-row {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-  }
+  .error-msg { font-size: 11px; color: #e74c3c; margin-top: 4px; display: none; }
 
-  button {
-    flex: 1;
-    padding: 10px 0;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    letter-spacing: 0.2px;
-    transition: opacity 0.15s;
-  }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .progress-bar-wrap { background: #f0f0f0; border-radius: 6px; height: 8px; margin: 14px 0 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #1a1a1a; border-radius: 6px; transition: width 0.4s ease; width: 0%; }
+  .progress-pct { font-size: 11px; color: #888; text-align: right; margin-bottom: 10px; }
+  .progress-step { font-size: 12px; color: #555; margin-bottom: 4px; min-height: 18px; }
 
-  #generate-btn {
-    background: #1a1a1a;
-    color: #fff;
-  }
-  #generate-btn:not(:disabled):hover { background: #333; }
-
-  #cancel-btn {
-    background: #f0f0f0;
-    color: #555;
-    flex: 0 0 80px;
-  }
-
-  .log-area {
-    margin-top: 12px;
-    min-height: 36px;
-    padding: 10px;
-    background: #f7f7f7;
-    border-radius: 6px;
-    font-size: 11px;
-    line-height: 1.6;
-    color: #444;
-    display: none;
-  }
-  .log-area.visible { display: block; }
-
-  .log-line { display: flex; align-items: center; gap: 6px; }
-  .log-line.done { color: #22a652; font-weight: 600; }
-  .log-line.error { color: #e74c3c; font-weight: 600; }
-
-  .spinner {
-    display: inline-block;
-    width: 12px; height: 12px;
-    border: 2px solid #ccc;
-    border-top-color: #555;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-  }
+  .progress-list { margin: 8px 0; max-height: 220px; overflow-y: auto; }
+  .progress-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 11px; color: #888; }
+  .progress-icon { width: 16px; text-align: center; flex-shrink: 0; }
+  .progress-icon.done { color: #22c55e; font-weight: 700; }
+  .spinner { width: 12px; height: 12px; border: 2px solid #ddd; border-top-color: #555; border-radius: 50%; animation: spin 0.6s linear infinite; display: inline-block; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .hint {
-    font-size: 10px;
-    color: #aaa;
-    margin-top: 8px;
-    line-height: 1.5;
-  }
+  .done-icon { font-size: 48px; text-align: center; margin: 24px 0 10px; }
+  .done-text { text-align: center; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .done-sub { text-align: center; font-size: 12px; color: #888; margin-bottom: 20px; }
+
+  .hint { font-size: 10px; color: #aaa; margin-top: 10px; line-height: 1.5; }
 </style>
 </head>
 <body>
 
-<h1>POS Brand Generator</h1>
-<p class="subtitle">Paste your brand-config.json to generate a prototype</p>
+<!-- SCREEN 1: PASTE CONFIG -->
+<div class="screen active" id="screen-input">
+  <h1>POS Brand Generator</h1>
+  <p class="subtitle">Paste the brand config JSON, then apply to the template.</p>
 
-<label>Brand Config JSON</label>
-<textarea id="config-input" placeholder='{
-  "brand": { "name": "Astrotalk", "domain": "astrotalk.store" },
-  "colors": { "primary": "#f0df20", ... },
-  ...
+  <label>Brand Config JSON</label>
+  <textarea id="config-input" placeholder='{
+  "storeName": "Ugaoo",
+  "colors": { "primary": "#0a4c36", "accent": "#00b566", "text": "#212326", "bg": "#ffffff" },
+  "logoUrl": "https://...",
+  "products": [{ "name": "Money Plant", "price": "&#8377;299", "image": "https://..." }],
+  "screens": { "home": true, "products": true, ... }
 }'></textarea>
-<p class="error-msg" id="json-error">Invalid JSON — check the format</p>
+  <p class="error-msg" id="json-error">Invalid JSON — check the format</p>
 
-<div class="btn-row">
-  <button id="generate-btn">Generate POS Design</button>
-  <button id="cancel-btn">Cancel</button>
+  <div class="btn-row">
+    <button class="btn btn-primary" id="apply-btn">Apply to Template</button>
+    <button class="btn btn-secondary" id="cancel-btn" style="flex:0 0 70px;">Cancel</button>
+  </div>
+
+  <p class="hint">Run <code>/generate-pos</code> in Claude Code to generate the config JSON.</p>
 </div>
 
-<div class="log-area" id="log-area"></div>
-<p class="hint" id="hint-text">Run <code>figma-gen scrape &lt;url&gt;</code> in terminal to generate brand-config.json, then paste it above.</p>
+<!-- SCREEN 2: PROGRESS -->
+<div class="screen" id="screen-progress">
+  <h1>Applying Brand…</h1>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+  <div class="progress-pct" id="progress-pct">0%</div>
+  <div class="progress-step" id="progress-current"></div>
+  <div class="progress-list" id="progress-list"></div>
+</div>
+
+<!-- SCREEN 3: DONE -->
+<div class="screen" id="screen-done">
+  <div class="done-icon">&#10003;</div>
+  <div class="done-text" id="done-page-name"></div>
+  <div class="done-sub">Your branded POS prototype is ready. Switch to the new page.</div>
+  <button class="btn btn-primary" id="again-btn">Apply Another</button>
+</div>
 
 <script>
-// Fetch any image URL and return it as a Uint8Array-compatible number[].
-// SVG files are rasterised to PNG first via an offscreen canvas,
-// because Figma's createImage() does not support SVG.
-async function fetchImageAsRasterArray(url) {
-  const res = await fetch(url);
-  if (!res.ok) return null;
-
-  const contentType = res.headers.get('content-type') || '';
-  const isSvg = contentType.includes('svg') || url.toLowerCase().includes('.svg');
-
-  if (isSvg) {
-    const svgText = await res.text();
-    return svgToRasterArray(svgText);
-  }
-
-  const buf = await res.arrayBuffer();
-  return Array.from(new Uint8Array(buf));
+// ─── Screen navigation ──────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
 }
 
-function svgToRasterArray(svgText) {
+// ─── SVG to PNG conversion ──────────────────────────────────
+function svgToPng(svgText) {
   return new Promise((resolve) => {
-    const SIZE = 256; // render at 256×256
+    const SIZE = 512;
     const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
     const objectUrl = URL.createObjectURL(blob);
     const img = new Image();
-
     img.onload = () => {
       const canvas = document.createElement('canvas');
-      canvas.width  = SIZE;
-      canvas.height = SIZE;
+      canvas.width = SIZE; canvas.height = SIZE;
       const ctx = canvas.getContext('2d');
-      // White background so transparent SVGs look clean on light Figma frames
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, SIZE, SIZE);
       ctx.drawImage(img, 0, 0, SIZE, SIZE);
       URL.revokeObjectURL(objectUrl);
-
-      canvas.toBlob((pngBlob) => {
-        if (!pngBlob) { resolve(null); return; }
-        pngBlob.arrayBuffer().then((buf) => resolve(Array.from(new Uint8Array(buf))));
+      canvas.toBlob(b => {
+        if (!b) { resolve(null); return; }
+        b.arrayBuffer().then(buf => resolve(new Uint8Array(buf)));
       }, 'image/png');
     };
-
     img.onerror = () => { URL.revokeObjectURL(objectUrl); resolve(null); };
     img.src = objectUrl;
   });
 }
 
+function resizeImage(uint8, maxSize) {
+  return new Promise(function(resolve) {
+    var blob = new Blob([uint8]);
+    var objectUrl = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function() {
+      var w = img.width, h = img.height;
+      if (w > maxSize || h > maxSize) {
+        var scale = maxSize / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(objectUrl);
+      canvas.toBlob(function(b) {
+        if (!b) { resolve(uint8); return; }
+        b.arrayBuffer().then(function(buf) { resolve(new Uint8Array(buf)); });
+      }, 'image/png');
+    };
+    img.onerror = function() { URL.revokeObjectURL(objectUrl); resolve(uint8); };
+    img.src = objectUrl;
+  });
+}
+
+async function fetchImage(url, maxSize) {
+  if (!url) return null;
+  maxSize = maxSize || 256;
+  try {
+    var res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    var ct = res.headers.get('content-type') || '';
+    if (ct.includes('svg') || url.includes('.svg')) {
+      return await svgToPng(await res.text());
+    }
+    var raw = new Uint8Array(await res.arrayBuffer());
+    // Only resize if image is large (>200KB). Small images pass through directly.
+    if (raw.length > 200000) {
+      return await resizeImage(raw, maxSize);
+    }
+    return raw;
+  } catch { return null; }
+}
+
+// ─── Apply ──────────────────────────────────────────────────
 const configInput = document.getElementById('config-input');
-const generateBtn = document.getElementById('generate-btn');
-const cancelBtn   = document.getElementById('cancel-btn');
-const logArea     = document.getElementById('log-area');
-const jsonError   = document.getElementById('json-error');
-const hintText    = document.getElementById('hint-text');
+const applyBtn = document.getElementById('apply-btn');
+const cancelBtn = document.getElementById('cancel-btn');
+const jsonError = document.getElementById('json-error');
 
 cancelBtn.addEventListener('click', () => {
   parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
 });
 
-generateBtn.addEventListener('click', async () => {
+document.getElementById('again-btn').addEventListener('click', () => {
+  configInput.value = '';
+  showScreen('input');
+});
+
+applyBtn.addEventListener('click', async () => {
   const raw = configInput.value.trim();
 
   // Validate JSON
@@ -222,100 +206,106 @@ generateBtn.addEventListener('click', async () => {
     return;
   }
 
-  setLoading(true);
-  logArea.classList.add('visible');
-  logArea.innerHTML = '';
-  hintText.style.display = 'none';
-
-  addLog('Fetching logo and product images...', 'spinner');
-
-  // Fetch logo image (SVG → PNG conversion if needed)
-  let logoData = null;
-  let productImageData = null;
+  applyBtn.disabled = true;
+  showScreen('progress');
+  document.getElementById('progress-list').innerHTML = '';
 
   try {
-    if (config.logo?.url) {
-      logoData = await fetchImageAsRasterArray(config.logo.url);
-      if (logoData) addLog('✓ Logo loaded');
-      else addLog('⚠ Could not load logo (continuing without it)');
-    }
-  } catch (e) {
-    addLog('⚠ Could not load logo (continuing without it)');
-  }
+    // Fetch logo + up to 6 product images (resized to 256px)
+    setBar(5);
+    addProgress('Downloading images…');
+    var products = config.products || [];
+    var imageUrls = products.slice(0, 6).map(function(p) { return p.image; }).filter(Boolean);
 
-  try {
-    if (config.product?.image) {
-      productImageData = await fetchImageAsRasterArray(config.product.image);
-      if (productImageData) addLog('✓ Product image loaded');
-      else addLog('⚠ Could not load product image (continuing without it)');
+    var promises = [fetchImage(config.logoUrl, 256)];
+    for (var idx = 0; idx < imageUrls.length; idx++) {
+      promises.push(fetchImage(imageUrls[idx], 256));
     }
-  } catch (e) {
-    addLog('⚠ Could not load product image (continuing without it)');
-  }
+    var results = await Promise.all(promises);
+    var logoData = results[0];
+    var productImgs = results.slice(1);
 
-  parent.postMessage({
-    pluginMessage: {
-      type: 'generate',
-      config,
-      logoData,
-      productImageData,
-    }
-  }, '*');
+    var fetched = results.filter(Boolean).length;
+    addProgress(fetched + '/' + results.length + ' images downloaded');
+
+    setBar(15);
+    addProgress('Sending to Figma…');
+
+    parent.postMessage({
+      pluginMessage: {
+        type: 'apply',
+        config: config,
+        logoData: logoData ? Array.from(logoData) : null,
+        productImages: productImgs.map(function(d) { return d ? Array.from(d) : null; }),
+      }
+    }, '*');
+
+  } catch (err) {
+    addProgress('Error: ' + err.message, true);
+    applyBtn.disabled = false;
+  }
 });
 
-window.onmessage = (event) => {
-  const msg = event.data.pluginMessage;
+// ─── Progress ───────────────────────────────────────────────
+function setBar(pct) {
+  document.getElementById('progress-bar').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('progress-pct').textContent = Math.round(pct) + '%';
+}
+
+function addProgress(text, isError) {
+  // Update current step label
+  document.getElementById('progress-current').textContent = isError ? '' : text;
+
+  var list = document.getElementById('progress-list');
+  // Mark previous item as done
+  var items = list.querySelectorAll('.progress-item');
+  for (var i = 0; i < items.length; i++) {
+    var icon = items[i].querySelector('.progress-icon');
+    icon.className = 'progress-icon done';
+    icon.innerHTML = '&#10003;';
+  }
+  // Add new item
+  var item = document.createElement('div');
+  item.className = 'progress-item';
+  item.innerHTML = '<div class="progress-icon ' + (isError ? '' : 'active') + '">' +
+    (isError ? '&#10007;' : '<div class="spinner"></div>') + '</div><span>' + text + '</span>';
+  list.appendChild(item);
+  list.scrollTop = list.scrollHeight;
+}
+
+function finishAll() {
+  setBar(100);
+  document.getElementById('progress-current').textContent = 'Complete!';
+  var items = document.getElementById('progress-list').querySelectorAll('.progress-item');
+  for (var i = 0; i < items.length; i++) {
+    var icon = items[i].querySelector('.progress-icon');
+    icon.className = 'progress-icon done';
+    icon.innerHTML = '&#10003;';
+  }
+}
+
+// ─── Plugin messages ────────────────────────────────────────
+window.onmessage = function(event) {
+  var msg = event.data.pluginMessage;
   if (!msg) return;
 
   if (msg.type === 'progress') {
-    addLog(msg.message);
+    if (msg.pct !== undefined) setBar(msg.pct);
+    addProgress(msg.step);
+    if (msg.done) finishAll();
   }
-
   if (msg.type === 'done') {
-    clearSpinners();
-    addLog('✓ All 13 screens generated!', 'done');
-    addLog('Switch to your new page to see the prototype.', 'done');
-    setLoading(false);
-    generateBtn.textContent = 'Generate Again';
+    finishAll();
+    setTimeout(function() {
+      document.getElementById('done-page-name').textContent = '"' + msg.pageName + '" created';
+      showScreen('done');
+    }, 400);
   }
-
   if (msg.type === 'error') {
-    clearSpinners();
-    addLog(`✗ Error: ${msg.message}`, 'error');
-    setLoading(false);
+    addProgress('Error: ' + msg.message, true);
+    applyBtn.disabled = false;
   }
 };
-
-function addLog(text, type = '') {
-  // Remove any existing spinner
-  if (type !== 'spinner') clearSpinners();
-
-  const line = document.createElement('div');
-  line.className = `log-line ${type}`;
-
-  if (type === 'spinner') {
-    line.id = 'active-spinner';
-    const spin = document.createElement('span');
-    spin.className = 'spinner';
-    line.appendChild(spin);
-  }
-
-  const t = document.createTextNode(text);
-  line.appendChild(t);
-  logArea.appendChild(line);
-  logArea.scrollTop = logArea.scrollHeight;
-}
-
-function clearSpinners() {
-  const s = document.getElementById('active-spinner');
-  if (s) s.remove();
-}
-
-function setLoading(on) {
-  generateBtn.disabled = on;
-  cancelBtn.disabled = on;
-  configInput.disabled = on;
-}
 </script>
 </body>
 </html>

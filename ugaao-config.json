@@ -1,0 +1,70 @@
+{
+  "storeName": "Ugaoo",
+  "colors": {
+    "primary": "#00A93D",
+    "accent": "#fed02f",
+    "text": "#212326",
+    "bg": "#ffffff"
+  },
+  "logoUrl": "https://www.ugaoo.com/cdn/shop/files/logo.png?v=1738571809",
+  "products": [
+    {
+      "name": "Set of 4 Indoor Plant Decor Bundle",
+      "price": "₹999",
+      "image": "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/1_1d02edd3-c551-4566-8adb-a8d83c389eb5.jpg?v=1774521887",
+      "images": [
+        "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/1_1d02edd3-c551-4566-8adb-a8d83c389eb5.jpg?v=1774521887",
+        "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/5_34e1db6b-7aa1-412b-9eb2-aa02b77039c7.jpg?v=1774521887",
+        "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/Peace_Lily-03.jpg?v=1774526334",
+        "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/6_94e72495-b81f-48c3-abe1-ab10b354cb9f.jpg?v=1774521887",
+        "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/4_e3541a4f-8985-45cd-bf3c-23d65078b2ab.jpg?v=1774521887"
+      ]
+    },
+    {
+      "name": "Build Your Plant Bundle",
+      "price": "₹999",
+      "image": "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/Gemini_Generated_Image_k14q3pk14q3pk14q.png?v=1775735953"
+    },
+    {
+      "name": "3-Tier Hydroponic Growing System",
+      "price": "₹34,249",
+      "image": "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/1_ae68de3a-64ef-44e4-94b2-27a8734f377e.jpg?v=1775289506"
+    },
+    {
+      "name": "Hand Rake 6 Teeth",
+      "price": "₹399",
+      "image": "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/1_6e1e95de-90ac-4a03-a2ff-032276cdb9e8.jpg?v=1774526379"
+    },
+    {
+      "name": "Combo of 4 Plant Set for Office Desk",
+      "price": "₹999",
+      "image": "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/1_95ec6541-42fc-48fb-aa29-bcb91a5d5918.jpg?v=1774526321"
+    },
+    {
+      "name": "Buy 4 @ 799",
+      "price": "₹799",
+      "image": "https://cdn.shopify.com/s/files/1/0579/7924/0580/files/Gemini_Generated_Image_ixh0n2ixh0n2ixh0.png?v=1775735934"
+    }
+  ],
+  "screens": {
+    "login": true,
+    "customerLogin": true,
+    "home": true,
+    "products": true,
+    "cart": true,
+    "orders": true,
+    "customOrders": true,
+    "reports": true,
+    "cms": true,
+    "inventory": true,
+    "coupons": true,
+    "employees": true,
+    "returns": true,
+    "vendors": true,
+    "appointments": true,
+    "pickups": true,
+    "payments": true,
+    "stnGrnRtv": true,
+    "skuRequest": true
+  }
+}

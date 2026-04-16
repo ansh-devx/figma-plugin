@@ -1,0 +1,39 @@
+{
+  "storeName": "Mokobara",
+  "colors": {
+    "primary": "#000000",
+    "accent": "#f0c417",
+    "text": "#000000",
+    "bg": "#ffffff"
+  },
+  "logoUrl": "https://mokobara.com/cdn/shop/files/Mokobara-logo-R.png?v=1693389220&width=1920",
+  "products": [
+    { "name": "The Easy Going Tote", "price": "₹4,799", "image": "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Easy-Going-Tote-Coconut-Cream-1_9336e443-6f6a-4b58-9ea9-e4ac114806a7.jpg", "images": ["https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Easy-Going-Tote-Coconut-Cream-1_9336e443-6f6a-4b58-9ea9-e4ac114806a7.jpg?v=1773820532", "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Easy-Going-Tote-Coconut-Cream-2_1b1edb89-6812-487b-8282-16e072e6a3bb.jpg?v=1773820532", "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Easy-Going-Tote-Coconut-Cream-3_2628d730-d90e-4b25-ab27-2b5c4f62c2f4.jpg?v=1773820532", "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Easy-Going-Tote-Coconut-Cream-4_c14bbf1b-56ee-4f4d-b1d9-bd99c12ba14d.jpg?v=1773820532", "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Easy-Going-Tote-Coconut-Cream-5_4f5c6595-9fc1-4ae6-b723-a32f2c05ff27.jpg?v=1773820532"] },
+    { "name": "The Jazz Tote", "price": "₹7,699", "image": "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Jazz-Tote_CN_1.jpg" },
+    { "name": "Moko Tracker", "price": "₹1,799", "image": "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/Moko-Tracker_LP.jpg" },
+    { "name": "The Transit Crossbody Sling 1.0", "price": "₹2,499", "image": "https://cdn.shopify.com/s/files/1/0068/7341/5750/products/Transit-Sling_Blue_d-up-1.webp" },
+    { "name": "The Misty Reversible Tote", "price": "₹2,299", "image": "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/The-Misty-Reversible-Tote_BG-1.jpg" },
+    { "name": "The Long Range Backpack - 25L", "price": "₹4,999", "image": "https://cdn.shopify.com/s/files/1/0068/7341/5750/files/Long-Range-Incognito-1_849b3379-ba45-4335-8480-9600da624015.jpg" }
+  ],
+  "screens": {
+    "login": true,
+    "customerLogin": true,
+    "home": true,
+    "products": true,
+    "cart": true,
+    "orders": true,
+    "customOrders": false,
+    "reports": true,
+    "cms": true,
+    "inventory": true,
+    "coupons": true,
+    "employees": true,
+    "returns": true,
+    "vendors": false,
+    "appointments": false,
+    "pickups": false,
+    "payments": true,
+    "stnGrnRtv": false,
+    "skuRequest": false
+  }
+}

@@ -9,6 +9,7 @@ interface Extras {
   ordersCompleted?:  FrameNode;
   ordersReturned?:   FrameNode;
   discountsShopify?: FrameNode;
+  discountsAuto?:    FrameNode;
   newCouponModal?:   FrameNode;
   employeeDropdown?: FrameNode;
 }
@@ -39,7 +40,7 @@ export function setupPrototype(screens: FrameNode[], extras: Extras = {}): void 
 
   const {
     ordersPending, ordersCompleted, ordersReturned,
-    discountsShopify, newCouponModal, employeeDropdown,
+    discountsShopify, discountsAuto, newCouponModal, employeeDropdown,
   } = extras;
 
   if (!managerLogin || !home) return;
@@ -73,6 +74,7 @@ export function setupPrototype(screens: FrameNode[], extras: Extras = {}): void 
     ...(ordersCompleted  ? [ordersCompleted]  : []),
     ...(ordersReturned   ? [ordersReturned]   : []),
     ...(discountsShopify ? [discountsShopify] : []),
+    ...(discountsAuto    ? [discountsAuto]    : []),
   ];
 
   for (const screen of postLoginScreens) {
@@ -135,13 +137,19 @@ export function setupPrototype(screens: FrameNode[], extras: Extras = {}): void 
     }
   }
 
-  // ── Discounts tab wiring ────────────────────────────────────────────────
-  if (discounts && discountsShopify) {
-    const shopifyTabOnStore = discounts.findOne(n => n.name === 'tab-Shopify Coupons');
-    if (shopifyTabOnStore) navigate(shopifyTabOnStore, discountsShopify.id);
+  // ── Discounts tab wiring (3 tabs: Store ↔ Auto ↔ Shopify) ──────────────
+  const discountFrames: Array<{ frame: FrameNode; name: string }> = [
+    ...(discounts        ? [{ frame: discounts,        name: 'Store Coupons'  }] : []),
+    ...(discountsAuto    ? [{ frame: discountsAuto,    name: 'Auto Discounts' }] : []),
+    ...(discountsShopify ? [{ frame: discountsShopify, name: 'Shopify Coupons'}] : []),
+  ];
 
-    const storeTabOnShopify = discountsShopify.findOne(n => n.name === 'tab-Store Coupons');
-    if (storeTabOnShopify) navigate(storeTabOnShopify, discounts.id);
+  for (const { frame: src, name: srcName } of discountFrames) {
+    for (const { frame: dst, name: dstName } of discountFrames) {
+      if (srcName === dstName) continue;
+      const tabNode = src.findOne(n => n.name === `tab-${dstName}`);
+      if (tabNode) navigate(tabNode, dst.id);
+    }
   }
 
   // ── New Coupon modal — navigate to full-screen backdrop frame ───────────

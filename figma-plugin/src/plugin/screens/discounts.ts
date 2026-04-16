@@ -30,6 +30,55 @@ const STORE_COUPON_DATA = [
   },
 ];
 
+interface AutoDiscount {
+  id: string;
+  title: string;
+  desc: string;
+  type: 'Volume' | 'BOGO' | 'Bundle';
+  condition: string;
+  tiers?: { range: string; value: string }[];
+  reward?: string;
+  used: number;
+  active: boolean;
+}
+
+const AUTO_DISCOUNT_DATA: AutoDiscount[] = [
+  {
+    id: 'VOL_TIER',
+    title: 'Volume Pricing — Tiered',
+    desc: 'Automatically applied based on cart quantity — no code needed',
+    type: 'Volume',
+    condition: 'Min 2 items in cart',
+    tiers: [
+      { range: '2 – 4 units', value: '10% off' },
+      { range: '5 – 9 units', value: '15% off' },
+      { range: '10 + units',  value: '20% off' },
+    ],
+    used: 312,
+    active: true,
+  },
+  {
+    id: 'BOGO_FREE',
+    title: 'Buy 1 Get 1 Free',
+    desc: 'Second item of equal or lesser value is added for free automatically',
+    type: 'BOGO',
+    condition: 'Equal or lesser value',
+    reward: 'Get 1 FREE',
+    used: 189,
+    active: true,
+  },
+  {
+    id: 'BUNDLE_2',
+    title: 'Bundle & Save ₹200',
+    desc: 'Pick any 2 products from the same category and save ₹200 instantly',
+    type: 'Bundle',
+    condition: 'Min 2 · Same category',
+    reward: 'Save ₹200',
+    used: 64,
+    active: false,
+  },
+];
+
 const SHOPIFY_COUPON_DATA = [
   {
     code: 'WELCOME10',
@@ -111,22 +160,114 @@ function drawCouponCard(
     { width: 50, align: 'CENTER' });
 }
 
-function drawTabs(
+type DiscountTab = 'Store Coupons' | 'Auto Discounts' | 'Shopify Coupons';
+
+// Amber accent for auto/rule-based discounts — distinct from brand primary
+const AMBER = { r: 0.93, g: 0.58, b: 0.08 };
+
+function drawAutoDiscountCard(
   frame: FrameNode,
-  activeTab: 'Store Coupons' | 'Shopify Coupons',
+  discount: AutoDiscount,
+  index: number,
+  startY: number,
   tokens: Tokens
 ): void {
-  const tabs = ['Store Coupons', 'Shopify Coupons'] as const;
+  const cardH = 120;
+  const cardY = startY + index * (cardH + 12);
+  const card = addFrame(frame, `auto-${discount.id}`, 215, cardY, 1210, cardH,
+    tokens.colors.surface);
+  card.cornerRadius = 8;
+  card.strokes = [solid(tokens.colors.border, 0.7)];
+  card.strokeWeight = 1;
+  card.effects = [{
+    type: 'DROP_SHADOW',
+    color: { r: 0, g: 0, b: 0, a: 0.04 },
+    offset: { x: 0, y: 2 },
+    radius: 6, spread: 0, visible: true, blendMode: 'NORMAL',
+  }];
+
+  // Left stripe — amber for active, muted for inactive
+  addRect(card, 0, 0, 4, cardH, discount.active ? AMBER : tokens.colors.border,
+    { cornerRadius: 4 });
+
+  // "AUTO" pill — replaces the code pill used on regular coupons
+  const autoPill = addFrame(card, 'autoPill', 16, 14, 48, 22);
+  autoPill.fills = [solid(AMBER, 0.12)];
+  autoPill.cornerRadius = 4;
+  addText(autoPill, 'AUTO', 0, 6, 9, tokens.fonts.bold, AMBER,
+    { width: 48, align: 'CENTER' });
+
+  // Title + description + condition chip
+  addText(card, discount.title, 76, 16, 14, tokens.fonts.semibold,
+    tokens.colors.text, { width: 460 });
+  addText(card, discount.desc, 16, 46, 11, tokens.fonts.regular,
+    tokens.colors.textMuted, { width: 580 });
+
+  const condW = discount.condition.length * 6.5 + 20;
+  const condChip = addFrame(card, 'condChip', 16, 76, condW, 22);
+  condChip.fills = [solid(tokens.colors.bg)];
+  condChip.cornerRadius = 4;
+  condChip.strokes = [solid(tokens.colors.border, 0.8)];
+  condChip.strokeWeight = 1;
+  addText(condChip, discount.condition, 0, 6, 9, tokens.fonts.medium,
+    tokens.colors.textMuted, { width: condW, align: 'CENTER' });
+
+  // Type badge (Volume / BOGO / Bundle)
+  const typeW = discount.type.length * 7 + 16;
+  const typeBadge = addFrame(card, 'typeBadge', 660, 14, typeW, 24);
+  typeBadge.fills = [solid(AMBER, 0.1)];
+  typeBadge.cornerRadius = 4;
+  addText(typeBadge, discount.type, 0, 6, 10, tokens.fonts.semibold, AMBER,
+    { width: typeW, align: 'CENTER' });
+
+  addText(card, `${discount.used} uses`, 660, 52, 12, tokens.fonts.regular,
+    tokens.colors.textMuted);
+
+  // Value area — tier table for Volume, reward label for BOGO/Bundle
+  if (discount.type === 'Volume' && discount.tiers) {
+    discount.tiers.forEach((tier, ti) => {
+      const ty = 16 + ti * 28;
+      addText(card, tier.range, 790, ty, 10, tokens.fonts.regular,
+        tokens.colors.textMuted, { width: 80 });
+      addText(card, tier.value, 890, ty, 11, tokens.fonts.semibold, AMBER,
+        { width: 70 });
+    });
+  } else if (discount.reward) {
+    addText(card, discount.reward, 790, 42, 17, tokens.fonts.bold, AMBER);
+  }
+
+  // Active/Inactive status + toggle (vertically centered in 120px card)
+  const toggleBg = addFrame(card, 'toggle', 1140, 49, 44, 22);
+  toggleBg.cornerRadius = 11;
+  toggleBg.fills = [solid(discount.active ? tokens.colors.primary : tokens.colors.border)];
+  addRect(toggleBg, discount.active ? 24 : 2, 2, 18, 18, { r: 1, g: 1, b: 1 }, { cornerRadius: 9 });
+  addText(card, discount.active ? 'Active' : 'Inactive', 1010, 49, 11, tokens.fonts.medium,
+    discount.active ? tokens.colors.success : tokens.colors.textMuted);
+
+  const editBtn = addFrame(card, 'editBtn', 1080, 46, 50, 28, tokens.colors.bg);
+  editBtn.cornerRadius = 4;
+  editBtn.strokes = [solid(tokens.colors.border, 0.8)];
+  editBtn.strokeWeight = 1;
+  addText(editBtn, 'Edit', 0, 8, 11, tokens.fonts.medium, tokens.colors.text,
+    { width: 50, align: 'CENTER' });
+}
+
+function drawTabs(
+  frame: FrameNode,
+  activeTab: DiscountTab,
+  tokens: Tokens
+): void {
+  const tabs: DiscountTab[] = ['Store Coupons', 'Auto Discounts', 'Shopify Coupons'];
   tabs.forEach((tab, i) => {
     const isActive = tab === activeTab;
     // Use FrameNode as clickable hit-area — reactions on TextNodes are rejected at runtime
     const tabFrame = addFrame(frame, `tab-${tab}`, 215 + i * 160, 118, 136, 36);
     tabFrame.fills = [];
-    addText(tabFrame, tab, 0, 8, 14,
+    addText(tabFrame, tab, 0, 8, 13,
       isActive ? tokens.fonts.semibold : tokens.fonts.regular,
       isActive ? tokens.colors.primary : tokens.colors.textMuted);
     if (isActive) {
-      addRect(frame, 215 + i * 160, 152, Math.min(tab.length * 8 + 4, 132), 2,
+      addRect(frame, 215 + i * 160, 152, Math.min(tab.length * 7 + 4, 132), 2,
         tokens.colors.primary);
     }
   });
@@ -236,6 +377,43 @@ export function createDiscountsShopify(
     addText(sfBadge, 'Shopify', 0, 8, 11, tokens.fonts.semibold,
       { r: 0.11, g: 0.51, b: 0.27 }, { width: 80, align: 'CENTER' });
   });
+
+  return frame;
+}
+
+// ── Auto Discounts tab (Volume / BOGO / Bundle — no code needed) ─────────
+export function createDiscountsAuto(
+  tokens: Tokens,
+  logoHash: string | null,
+  config: BrandConfig
+): FrameNode {
+  const frame = addFrame(null, '08 - Discounts (Auto)', 0, 0, 1440, 838,
+    tokens.colors.surface);
+  createSidebar(frame, tokens, 'Coupons', logoHash, config.brand.name);
+  createHeader(frame, tokens, config.storeName);
+
+  addText(frame, 'Discounts & Coupons', 215, 88, 22, tokens.fonts.bold, tokens.colors.text);
+
+  // "+ Auto Discount" button
+  const createBtn = addFrame(frame, 'CreateAutoBtn', 1270, 84, 155, 36, AMBER);
+  createBtn.cornerRadius = 6;
+  addText(createBtn, '+ Auto Discount', 12, 10, 12, tokens.fonts.semibold,
+    { r: 1, g: 1, b: 1 });
+
+  drawTabs(frame, 'Auto Discounts', tokens);
+
+  // Info banner explaining auto discounts
+  const banner = addFrame(frame, 'AutoBanner', 215, 162, 1210, 36, tokens.colors.bg);
+  banner.cornerRadius = 6;
+  banner.strokes = [solid(AMBER, 0.35)];
+  banner.strokeWeight = 1;
+  addText(banner,
+    '⚡  Auto discounts apply automatically at checkout — no coupon code needed. Conditions are checked against cart items in real time.',
+    12, 10, 12, tokens.fonts.regular, tokens.colors.textMuted, { width: 1180 });
+
+  AUTO_DISCOUNT_DATA.forEach((discount, i) =>
+    drawAutoDiscountCard(frame, discount, i, 210, tokens)
+  );
 
   return frame;
 }

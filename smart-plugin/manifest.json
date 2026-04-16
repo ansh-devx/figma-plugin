@@ -1,0 +1,12 @@
+{
+  "name": "POS Smart Generator",
+  "id": "pos-smart-generator",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": ["*"],
+    "reasoning": "Fetch brand websites for analysis, call Claude API, download logo and product images"
+  }
+}
